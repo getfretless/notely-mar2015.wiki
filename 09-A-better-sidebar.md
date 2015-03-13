@@ -6,14 +6,12 @@ _app/index.html_
 
 ```html
 <nav id="sidebar">
-  <div class="well">
-    <ul id="notes" ng-show="notes().length > 0">
-      <li id="note_{{ note.id }}" ng-repeat="note in notes()">
-        <div class="note-title">{{ note.title }}</div>
-        <div class="note-body">{{ note.body_text }}</div>
-      </li>
-    </ul>
-  </div>
+  <ul id="notes" ng-show="notes().length > 0">
+    <li id="note_{{ note.id }}" ng-repeat="note in notes()">
+      <div class="note-title">{{ note.title }}</div>
+      <div class="note-body">{{ note.body_text }}</div>
+    </li>
+  </ul>
 </nav>
 ```
 
@@ -57,7 +55,7 @@ _app/sidebar.html_
     <ul ng-show="hasNotes()">
       <li id="note_{{ note.id }}"
         ng-click="loadNote(note.id)"
-        ng-repeat="note in notes() | limitTo: 10">
+        ng-repeat="note in notes() | orderBy: '-id' | limitTo: 10">
         <div class="note-title">{{ note.title }}</div>
         <div class="note-body">{{ note.body_text }}</div>
       </li>
@@ -178,13 +176,30 @@ _app/notes/notes.js_
 
 If we refresh the page, and click one of the notes, we should now see the note content loaded into the form. Success!!
 
+However, because we could pass the full note object in, we could also just do this instead:
+
+_app/sidebar.html_
+
+```html
+ng-click="loadNote(note)">
+```
+
+_app/notes/notes.js_
+
+```js
+$scope.loadNote = function(note) {
+  $scope.note = note;
+};
+
+We don't really even need `findNoteById` anymore, but this feels like it might be handy sometime, so I'll leave it for now.
+
 A slight issue remains. The note loaded into the form (`$scope.note`) is not only identical to the note in the sidebar, it is actually _the exact same JavaScript object_. That means that the sidebar will be updated while we type changes in the form. We want the sidebar to reflect only changes that have actually been saved. Let's change `loadNote` to load a _copy_ of a note object, rather than actually pointing at the existing note object.
 
 The simplest way to create a copy of a JavaScript object that contains simple key/value properties is to serialize the object as JSON, and then parse the JSON to turn it back into an object.
 
 ```javascript
-$scope.loadNote = function(noteID) {
-  $scope.note = JSON.parse(JSON.stringify(this.findNote(noteID)));
+$scope.loadNote = function(note) {
+  $scope.note = JSON.parse(JSON.stringify(note));
 };
 ```
 
