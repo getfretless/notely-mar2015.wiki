@@ -1,5 +1,7 @@
 ## Fonts
 
+When we added that "New Note" button, I noticed that it would be awfully nice if we had a nice little icon to complement the text, maybe something with a little plus sign?
+
 Let's add another dependency to our project, [Font-Awesome](http://fortawesome.github.io/Font-Awesome/), to get some fancy font-based icons.
 
 First, let's see if bower can find it:
@@ -30,15 +32,19 @@ _app/index.html_
   <link rel="stylesheet" href="bower_components/font-awesome/css/font-awesome.min.css">
 ```
 
-And verify its working by adding this to `view1.html`
+And verify its working by adding this to `sidebar.html` (the `<i>` tag):
 
-_app/view1/view1.html_
+_app/sidebar.html_
 
 ```html
-<i class="fa fa-camera-retro"></i>
+<nav id="sidebar">
+  <button class="new-note btn btn-default" ng-click="clearNote()">
+    <i class="fa fa-plus-circle"></i>
+    New Note
+  </button>
 ```
 
-If you refresh the page, you should see a nice camera icon.
+If you refresh the page, you should see a nice little icon.
 
 ## Google fonts
 Let's also add a custom Google font we like, but this time, we'll just hotlink it, since Google so graciously provides a CDN.
