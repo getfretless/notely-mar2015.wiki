@@ -6,7 +6,7 @@ Inside `app.js` in the `fetchUser` function, if the `userData` returned isn't a 
 
 (log in with an invalid user and look at the response in the dev console)
 
-Let's move the callback outside of the `if (userData.id)` block, since we want to access that data, even if the user isn't valid, and inject the `userData` into the callback:
+Let's first check if `userData` has an `id` (meaning the login was successful) before assigning `user`, and move the callback outside of the `if (userData.id)` block, since we want to access that data, even if the user isn't valid, and inject the `userData` into the callback of `fetchUser`:
 ```js
 .success(function(userData) {
   user = userData;
@@ -15,13 +15,13 @@ Let's move the callback outside of the `if (userData.id)` block, since we want t
     $cookies.user = JSON.stringify(user);
     self.fetchNotes();
   }
-  callback(userData);
+  callback(user);
 });
 ```
 
-And check for the `id` property here before redirecting to `/notes`:
+And check for the `id` property in `login.js` before redirecting to `/notes`:
 ```js
-NotesBackend.fetchUser($scope.user, function(userData) { // added userData here
+NotesBackend.fetchUser($scope.user, function(user) { // added user data here
   if (userData.id) {
     $location.path('notes'); // sends to /#/notes
     $window.location.reload();  // reload to invoke NotesController
@@ -48,20 +48,14 @@ else {
 Then, to display it to the user, let's add a spot for it in `login.html`:
 ```html
 <h3>Sign In</h3>
-<p class="error">{{ error }}</p>
+<p class="error" ng-show="error">{{ error }}</p>
 <form id="new_user" ng-submit="submit()">
-```
-
-This could look a little better, so let's add some CSS for it:
-```css
-.error {
-  color: red;
-  font-weight: bold; }
 ```
 
 Also, when there's an error, you'll notice, because of the `$scope.user` binding to the form elements, our username and password are still filled in. It isn't cool to leave the password there, so let's clear that, too.
 ```js
-$user.password = ''; // blank password field
+$scope.error = user.error;
+$scope.user.password = ''; // blank password field
 ```
 
 Wicked!
