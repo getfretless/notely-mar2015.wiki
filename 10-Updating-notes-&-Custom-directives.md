@@ -98,6 +98,91 @@ $scope.buttonText = function(note) {
 
 Now, if you click one of the notes in the sidebar, the button text also changes.
 
+## Fixing a bug
+
+When we create a new note, our text remains in the form, but if we change it and submit again, instead of updating the existing note, it is creating a new one, because the object bound to `$scope.note` doesn't have an `id` value. Let's set `$scope.note` to be the note object returned from the server when we call `postNote`.
+
+Let's try to capture the new note data when it comes back and return that so we can use it in the controller. Here's a first pass at what this might look like:
+
+_app/notes/notes.js_
+
+```js
+  $scope.note = NotesBackend.postNote($scope.note);
+...
+  this.postNote = function(noteData) {
+    var note;
+    $http.post(notelyBasePath + 'notes', {
+      api_key: apiKey,
+      note: noteData
+    }).success(function(newNoteData) {
+      note = newNoteData;
+      notes.push(newNoteData);
+    });
+    return note;
+  };
+```
+
+For some reason, this isn't working, so let's break out the `debugger` and take a closer look.
+
+```js
+  this.postNote = function(noteData) {
+    var note;
+    $http.post(notelyBasePath + 'notes', {
+      api_key: apiKey,
+      note: noteData
+    }).success(function(newNoteData) {
+      note = newNoteData;
+      debugger;
+      notes.push(newNoteData);
+    });
+    debugger;
+    return note;
+  };
+```
+
+When we trigger this by creating a note, the code halts at the bottom debugger! What gives?
+This is because Javascript, though it executes sequentially, it also doesn't wait for one line to finish executing before moving to the next one at the same level.
+
+Click the "step over" icon to make the debugger execute the next line, and you'll see that `note` is still just an undefined var, and never got set inside our `.success` callback.
+
+The call out to the API service with `$http` is going to be slow and not return right away, so we'll never get the return value we want without changing this to use a callback.
+
+We've been using callbacks all week, but we haven't really written any of our own, so let's fix that, and make `postNote` take a callback as a second argument to run when it is really finished.
+
+_app/notes/notes.js_
+
+```js
+  this.postNote = function(noteData, callback) {
+    $http.post(notelyBasePath + 'notes', {
+      api_key: apiKey,
+      note: noteData
+    }).success(function(newNoteData) {
+      notes.push(newNoteData);
+      callback(newNoteData);
+    });
+  };
+```
+
+Then we can call it like this in the controller:
+
+_app/notes/notes.js_
+
+```js
+NotesBackend.postNote($scope.note, function(newNoteData){
+  $scope.note = newNoteData;
+});
+```
+
+This will wait until the HTTP request returns, then call your callback, and that callback's return value is now available to our calling function. Face-melting stuff, here.
+
+Now, when you edit a note after creating one, it will update the correct note, however you'll see that typing over the title is updating our sidebar again. We can use the object cloning hack here, too:
+
+```js
+NotesBackend.postNote($scope.note, function(newNoteData){
+  $scope.note = JSON.parse(JSON.stringify(newNoteData));
+});
+```
+
 ## New note button.
 
 If you load a note, but somehow decide you want to make a new note, the button has changed, so let's add a global "New Note" button so users can do that.
@@ -109,7 +194,6 @@ HINT: use `ng-click`
 HINT2: What if we set `$scope.note` to an empty object?
 
 SOLUTION:
-The little icon came from `FontAwesome`, if you don't remember we added it right after Bootstrap.
 
 _app/index.html_
 
