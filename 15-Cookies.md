@@ -68,3 +68,114 @@ _app/app.js_
 ```
 
 Now if we login and refresh, our notes will get loaded again :)
+
+Since we get a more fully-featured user object back from the API when we authenticate (login), let's save that to a cookie, too, and rename the `fetchApiKey` method to `fetchUser` to better describe what we are doing here.
+
+_app/login/login.js_
+
+```js
+  $scope.submit = function() {
+    NotesBackend.fetchUser($scope.user, function(user) { // instead of fetchApiKey
+      $location.path('notes');
+      $scope.user = user;
+    });
+  };
+```
+
+_app/app.js_
+
+```js
+  this.fetchUser = function(user, callback) { // instead of fetchApiKey
+    $http.post(notelyBasePath + 'session', {
+      user: user
+    }).success(function(userData) {
+      apiKey = userData.api_key;
+      $cookies.apiKey = apiKey;
+      $cookies.user = JSON.stringify(userData); // serialize object to string for cookie storage
+      self.fetchNotes();
+      callback(userData);
+    });
+  };
+```
+
+Now that we are doing this, it seems silly to hang onto the `apiKey` as a separate thing, since it is already on the user object, so let's refactor a bit and change all calls to `apiKey` to `user.api_key`.
+
+We can remove the top-level `apiKey` variable and `getApiKey` function, too (since we can just chain off of `user`, or `getUser` if necessary outside of `NotesBackend`).
+
+_app/app.js_
+
+```js
+  var notes = [];
+  var notelyBasePath = 'https://elevennote-nov-2014.herokuapp.com/api/v1/';
+  var user = $cookies.user ? JSON.parse($cookies.user) : {};
+  var self = this;
+...
+    $http.get(notelyBasePath + 'notes.json?api_key=' + user.api_key)
+...
+    $http.post(notelyBasePath + 'notes', {
+      api_key: user.api_key,
+...
+  this.deleteCookie = function() {
+    delete $cookies.user;
+    user = {};
+    notes = [];
+  };
+...
+  this.fetchUser = function(user, callback) {
+    $http.post(notelyBasePath + 'session', {
+      user: user
+    }).success(function(userData) {
+      user = userData; // setting user var
+      $cookies.user = JSON.stringify(user);
+      self.fetchNotes();
+      callback(user);
+    });
+  };
+```
+
+You might notice now, that if you are not logged in, and you load the page, it still tries to load notes with an undefined api_key. Let's make a small adjustment to `fetchNotes` to only load if there is a user and the user has an api_key.
+
+_app/app.js_
+
+```js
+    if (user.api_key) { // only run if user is logged in and has api_key
+      $http.get(notelyBasePath + 'notes.json?api_key=' + user.api_key)
+      .success(function(notes_data) {
+        notes = notes_data;
+      });
+    }
+  };
+```
+
+While we are at it, let's hide the sidebar (including the new note button) when a user is logged in.
+
+We can call the `$scope.user()` function in `NotesController` in an `ng-show` directive:
+
+_app/sidebar.html_
+
+```html
+<nav id="sidebar" ng-show="user().id">
+```
+
+Now, there's no button on `/login`, and when we log in...there's no button there either! What gives?
+If we refresh the page it comes back.
+
+Let's add a reload to `$scope.submit` and see if that fixes it. We could use `window.location.reload` here, but good Angular style is to use what Angular provides, and it provides a `$window` object, so let's use that. First we need to add it to our dependency list:
+
+_app/login/login.js_
+
+```js
+.controller('LoginController', ['$scope', '$location', '$window', 'NotesBackend', function($scope, $location, $window, NotesBackend) {
+
+  $scope.user = {};
+
+  $scope.submit = function() {
+    NotesBackend.fetchUser($scope.user, function(user) {
+      $location.path('notes');
+      $window.location.reload();
+      $scope.user = user;
+    });
+  };
+
+}]);
+```
