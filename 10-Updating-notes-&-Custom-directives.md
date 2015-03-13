@@ -85,7 +85,15 @@ $scope.buttonText = function(note) {
   } else {
     return 'Create Note';
   }
-}
+};
+```
+
+Or we could use a ternary statement here:
+
+```js
+$scope.buttonText = function(note) {
+  return (note && note.id) ? 'Update Note' : 'Create Note';
+};
 ```
 
 Now, if you click one of the notes in the sidebar, the button text also changes.
@@ -101,20 +109,16 @@ HINT: use `ng-click`
 HINT2: What if we set `$scope.note` to an empty object?
 
 SOLUTION:
-(BTW, I got rid of the `<div class="well">` at the same time. Lookin' sharp!)
 The little icon came from `FontAwesome`, if you don't remember we added it right after Bootstrap.
 
 _app/index.html_
 
 ```html
-...
 <nav id="sidebar">
   <button class="new-note btn btn-default" ng-click="clearNote()">
-    <i class="fa fa-plus-circle"></i>
     New Note
   </button>
   <ul id="notes" ng-show="notes().length > 0">
-...
 ```
 
 _app/notes/notes.js_
