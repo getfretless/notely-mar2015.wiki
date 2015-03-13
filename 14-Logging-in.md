@@ -140,7 +140,7 @@ _app/app.js_
 
   this.fetchApiKey = function(user, callback) {
     var _this = this;
-    $http.post(elevennoteBasePath+'session', {
+    $http.post(notelyBasePath+'session', {
       user: {
         username: user.username,
         password: user.password
