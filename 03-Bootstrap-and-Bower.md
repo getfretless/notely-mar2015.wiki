@@ -1,24 +1,24 @@
-# Bootstrap and Bower setup
+# Installing Bootstrap with Bower
 
 Now that we've committed our basic, empty project, let's add [Bootstrap](http://getbootstrap.com/) to bring some basic structure and mobile-friendly features to our HTML and CSS.
 
 We could download all the bootstrap components manually and include them our project, but let's use some [Bower](http://bower.io/) power to do it for us.
 
-Let's get some info about boostrap:
+Let's get some info about bootstrap:
 
 ```shell
-node_modules/.bin/bower info boostrap
+node_modules/.bin/bower info bootstrap
 ```
 
-Add a dependency for bootstrap to `bower.json`:
+To include Bootstrap in our project, we'll add a dependency for Bootstrap to `bower.json`:
 
 _bower.json_
 
 ```javascript
-    "bootstrap": "3.3.1"
+    "bootstrap": "3.3.5"
 ```
 
-Don't forget to add a comma to the end of the line above it so it is valid javascript syntax.
+Don't forget to add a comma to the end of the preceding line to maintain valid JSON syntax.
 
 ```shell
 $ npm install
@@ -27,11 +27,15 @@ $ npm install
 The tail end of this message should tell you this:
 
 ```shell
-bootstrap#3.3.1 app/bower_components/bootstrap
-└── jquery#2.1.1
+bootstrap#3.3.5 app/bower_components/bootstrap
+└── jquery#2.1.4
+
+jquery#2.1.4 app/bower_components/jquery
 ```
 
-Let's add it to our application. Open `app/index.html`, and add the Bootstrap stylesheets and javascripts:
+Now Bootstrap and its dependencies have been added to our directory tree. Let's actually include Bootstrap's JavaScript and CSS to our app's home page. Open `app/index.html`, and add the Bootstrap stylesheets and scripts.
+
+Add Bootstrap's stylesheet just above `app.css`, and add the JavaScript just before the closing `</head>` tag.
 
 _app/index.html_
 
@@ -52,13 +56,13 @@ $ ./node_modules/.bin/bower update bootstrap
 
 And it will update `bower.json` for you and install the new packages. Provided the paths to assets don't change, you shouldn't need to update your `index.html` file.
 
-If all that typing (of ./node_modules/bin/) is making you mad, you can install bower globally to your shell like this:
+  **Note:**If typing (of ./node_modules/bin/) before every bower command is irritating you, you can install bower globally to your shell like this:
 
-```bash
-npm install -g bower
-```
+  ```bash
+  npm install -g bower
+  ```
 
-Let's add a boostrappy button to make sure we installed boostrap correctly:
+Let's add a Bootstrappy button to make sure we installed Bootstrap correctly:
 
 _app/view1/view1.html_
 
@@ -67,12 +71,14 @@ _app/view1/view1.html_
 <button type="button" class="btn btn-primary">This is a Bootstrap button</button>
 ```
 
-If you save and refresh the page, you should see a nice blue boostrap-styled button.
+If you save and refresh the page, you should see a nice blue Bootstrap-styled button.
 
 Let's add everything we've done so far to git and commit again:
 
 ```shell
 $ git add .
-$ git commit -m "Add Bootstrap"
+$ git commit -m "Add Bootstrap."
 $ git push
 ```
+
+### [[Next: Google Fonts|04 Google Fonts]]
