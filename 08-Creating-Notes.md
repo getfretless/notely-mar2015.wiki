@@ -206,3 +206,5 @@ _app/notes/notes.js_
 Now, when we click "Create Note", the note we actually created should be shown in the sidebar.
 
 I love it. Let's commit again.
+
+### [[Next: A Better Sidebar|09 A better sidebar]]

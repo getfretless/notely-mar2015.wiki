@@ -74,3 +74,5 @@ $ git add .
 $ git commit -m "Add font-awesome and Google fonts"
 $ git push
 ```
+
+### [[Next: Deleting Notes|12 Deleting Notes]]

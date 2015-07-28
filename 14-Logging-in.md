@@ -161,3 +161,5 @@ Let's make it so after a login, we redirect back to `/notes`.
 To do this, we need to use the angular `$location` module, so let's add it as a dependency to `LoginController` and replace the `debugger` with `$location.path('notes')`.
 
 Now, if we reload the page from '/login', and provide correct credentials, we'll be taken to our notes, and we can click, add, edit and delete them, however a full refresh will require us to login again.
+
+### [[Next: Cookies|15 Cookies]]

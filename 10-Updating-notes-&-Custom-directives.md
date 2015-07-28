@@ -269,3 +269,5 @@ $scope.clearNote = function() {
 ```
 
 This might seem like a lot of code to replace a one-liner with another one, but now that directive is available across our application on any element to respond to any broadcast.
+
+### [[Next: Font-Awesome|11 Fonts]]

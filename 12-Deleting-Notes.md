@@ -43,7 +43,7 @@ _app/notes/notes.js_
   // in NotesController
   $scope.deleteNote = function() {
     NotesBackend.deleteNote($scope.note);
-  }; 
+  };
 ```
 
 Note that when we delete the currently-loaded note, it disappears from the sidebar, but it is still in the form. Hmmm, I wonder how we can clear that away?
@@ -67,3 +67,5 @@ SOLUTION:
 ```html
 <a ng-click="deleteNote()" ng-show="note.id">
 ```
+
+### [[Next: Rich Text Editing|13 Rich text editing]]

@@ -1,6 +1,6 @@
 ## Notes
 
-Wow. How have we gone this far without looking at `app.js`.
+Wow. How have we gone this far without looking at `app.js`?
 
 _app/app.js_
 ```javascript
@@ -75,3 +75,5 @@ _app/index.html_
 Now, if you visit the root url, you should be taken to `/notes` and see the welcome message from `app/notes/notes.html`.
 
 Commit.
+
+### [[Next: Loading Notes via an existing API|07 Getting Notes via the API]]

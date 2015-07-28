@@ -216,3 +216,5 @@ $scope.loadNote = function(noteID) {
 ```
 
 Things are kind of working, so let's commit.
+
+### [[Next: Updating Notes, and Custom Directives|10 Updating notes & Custom directives]]

@@ -41,3 +41,5 @@ We've told this `<nav>` element that it is governed by the `NotesController` con
 If you refresh the page, you should hopefully see the notes populate (if there are any).
 
 Let's commit.
+
+### [[Next: Creating Notes|08 Creating Notes]]
