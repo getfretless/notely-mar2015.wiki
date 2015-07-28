@@ -19,7 +19,7 @@ _app/login/login.js_
 ```javascript
 'use strict';
 
-angular.module('myApp.login', ['ngRoute'])
+angular.module('notely.login', ['ngRoute'])
 
 .config(['$routeProvider', function($routeProvider) {
   $routeProvider.when('/login', {
@@ -38,8 +38,8 @@ Now, let's inform the main Angular module in `app/app.js` of our new controller.
 _app/app.js_
 
 ```javascript
-  'myApp.notes',
-  'myApp.login'
+  'notely.notes',
+  'notely.login'
 ```
 
 _app/index.html_

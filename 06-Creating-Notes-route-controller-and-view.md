@@ -18,12 +18,34 @@ config(['$routeProvider', function($routeProvider) {
 }]);
 ```
 
-This is the main Angular module and route provider.
-The first argument is the name of the app, and the second argument is an array containing the *names* of dependencies to this module, as strings. This is Angular's *dependency injection* mechanism.
+Let's give our app a better name than "myApp". Do a case-sensitive find-and-replace across the entire project, and replace "myApp" with "notely".
+
+Your new _app.js_ should look like this:
+
+_app/app.js_
+```javascript
+'use strict';
+
+// Declare app level module which depends on views, and components
+angular.module('notely', [
+  'ngRoute',
+  'notely.view1',
+  'notely.view2',
+  'notely.version'
+]).
+config(['$routeProvider', function($routeProvider) {
+  $routeProvider.otherwise({redirectTo: '/view1'});
+}]);
+```
+
+Now let's break it down.
+
+This file defines the main Angular module and route provider.
+The first argument to `angular.module` is the name of the app, and the second argument is an array containing the *names* of dependencies to this module, as strings. This is Angular's *dependency injection* mechanism.
 
   **Read More:** [AngularJS Dependency Injection Demystified](http://anandmanisankar.com/posts/angularjs-dependency-injection-demystified/)
 
-So this module is already setup to "depend" on the `ngRoute` module, as well as `myApp.viewX` modules that are loaded in separate javascript files. (You can see they are sourced with `<script>` tags in the HTML Layout.)
+So this module is already setup to "depend" on the `ngRoute` module, as well as `Notely.viewX` modules that are loaded in separate javascript files. (You can see they are sourced with `<script>` tags in the HTML Layout.)
 
 Below that, is a method named `config` that is chained to the `module` call. This injects the Angular `$routeProvider` into an anonymous function with instructions to redirect to one of our routes/paths, if no other routes (from other modules) match it first. This is a "catch-all" route, and it has been set to send visitors to `/view1` if a route isn't given.
 
@@ -33,10 +55,10 @@ Inject a dependency for the `Notes` module/controller that we'll soon create, an
 
 _app/app.js_
 ```javascript
-angular.module('myApp', [
+angular.module('notely', [
 ...
-  'myApp.version',
-  'myApp.notes'
+  'notely.version',
+  'notely.notes'
 ...
   $routeProvider.otherwise({redirectTo: '/notes'});
 ...
@@ -48,7 +70,7 @@ _app/notes/notes.js_
 ```javascript
 'use strict';
 
-angular.module('myApp.notes', ['ngRoute'])
+angular.module('notely.notes', ['ngRoute'])
 
 .config(['$routeProvider', function($routeProvider) {
   $routeProvider.when('/notes', {

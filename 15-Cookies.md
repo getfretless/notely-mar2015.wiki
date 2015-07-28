@@ -33,7 +33,7 @@ First, we need to add the dependency to `ngCookies` in the module declaration:
 _app/app.js_
 
 ```js
-var app = angular.module('myApp', [
+var app = angular.module('notely', [
   'ngRoute',
   'ngCookies',
 ```

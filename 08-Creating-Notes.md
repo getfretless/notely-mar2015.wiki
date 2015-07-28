@@ -97,7 +97,7 @@ LAB: Assign the result of `angular.module` to a variable, and make all `.control
 _app/notes/notes.js_
 
 ```javascript
-var noteApp = angular.module('myApp.notes', ['ngRoute']);
+var noteApp = angular.module('notely.notes', ['ngRoute']);
 
 noteApp.config(['$routeProvider', function($routeProvider) {
   $routeProvider.when('/notes', {

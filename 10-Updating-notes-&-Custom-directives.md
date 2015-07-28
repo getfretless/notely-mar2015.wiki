@@ -229,12 +229,12 @@ _app/app.js_
 'use strict';
 
 // Declare app level module which depends on views, and components
-var app = angular.module('myApp', [
+var app = angular.module('notely', [
   'ngRoute',
-  'myApp.view1',
-  'myApp.view2',
-  'myApp.version',
-  'myApp.notes'
+  'notely.view1',
+  'notely.view2',
+  'notely.version',
+  'notely.notes'
 ]);
 
 

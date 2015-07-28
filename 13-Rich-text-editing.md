@@ -49,7 +49,7 @@ We also need to provide the the dependency to `textAngular` to our module, this 
 _app/notes/notes.js_
 
 ```javascript
-var noteApp = angular.module('myApp.notes', ['ngRoute', 'textAngular']);
+var noteApp = angular.module('notely.notes', ['ngRoute', 'textAngular']);
 ```
 
 If we reload the page, hopefully we'll see a nice row of buttons to make things bold or underlined or change font sizes, etc. If you click notes in the sidebar, you'll see our bindings are still intact.
