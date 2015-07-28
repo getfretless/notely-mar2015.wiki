@@ -19,9 +19,9 @@ config(['$routeProvider', function($routeProvider) {
 ```
 
 This is the main Angular module and route provider.
-The first argument is the name of the app, and everything inside the array for the second argument, are strings of the *names* of dependencies to this module. This is referred to as "dependency injection" in the Angular world.
+The first argument is the name of the app, and the second argument is an array containing the *names* of dependencies to this module, as strings. This is Angular's *dependency injection* mechanism.
 
-So this module is already setup to "depend" on the `ngRoute` module, as well as `myApp.viewX` modules that are loaded in separate javascript files (you can see they are sourced with `<script>` tags in the HTML Layout).
+  **Read More:** [AngularJS Dependency Injection Demystified](http://anandmanisankar.com/posts/angularjs-dependency-injection-demystified/)
 
 Below that, is a method named `config` that is chained to the `module` call. This injects the Angular `$routeProvider` into a custom function that says to redirect to one of our routes/paths, if no other routes (from other modules) match it first. This is a "catch-all" route, to send visitors to the default page of the app. You can see that by default, it redirects to `/view1` if a route isn't given. Let's point this to a form for entering a new note instead:
 
