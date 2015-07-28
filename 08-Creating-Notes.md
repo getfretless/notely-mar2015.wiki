@@ -1,8 +1,8 @@
 ## Notes
 
-If we want to create any notes, we'll need a form to create them from.
+If we want to create any notes from within our own app, we'll need a form.
 
-Let's replace the "Welcome to Notely." text with a form to create a note.
+Let's replace the welcome text in _notes.html_ with a form for creating a note.
 
 __app/notes/notes.html__
 
@@ -20,9 +20,9 @@ __app/notes/notes.html__
 </form>
 ```
 
-We can fill out this form all day, but nothing is going to happen unless we Angular-ify it.
+We can fill out this form and click the button all day, but nothing is going to happen until we Angular-ify it.
 
-Let's add a binding to the `<form>` tag, that we can post to the Backend API.
+Let's add a binding to the `<form>` tag that we can use to post to the Nevernote API.
 
 _app/notes/index.html_
 
@@ -30,7 +30,7 @@ _app/notes/index.html_
 <form ng-submit="commit()">
 ```
 
-Now go back to `notes.js` and add a `submit()` function to the `NotesController`, first with just a `console.log()` to make sure the binding is wired up correctly.
+We've just wired it up to invoke a `commit` function on the current scope. Let's make that function actually exist. Go back to `notes.js` and add the function to the `NotesController`, first with just a `console.log()` to make sure the binding is hooked up correctly. Add it right under the call to `$http.get`, still inside `NotesController`.
 
 _app/notes/notes.js_
 
@@ -42,13 +42,13 @@ $scope.commit = function() {
 
 If that's wired up, correctly, let's set it up to post some JSON to our API.
 
-Angular has a convenience method similar to what we already used earlier: `$http.post()`.
+Angular's `$http` service includes a method for making an HTTP POST request, predictably: `$http.post()`.
 
-This has official documentation [here on the Angular website](https://docs.angularjs.org/api/ng/service/$http).
+Have a look at the [official documentation for $http](https://docs.angularjs.org/api/ng/service/$http).
 
 LAB: Look through this page, and make the `commit()` function post a new note to the API. Don't worry about actually getting the data from the form just yet. We'll use some fake data to start.
-Hint: The API endpoint is `apiBasePath + notes`
-Hint2: The post data (the second argument) should look something like this:
+Hint: The API endpoint is once again `apiBasePath + notes`
+Hint2: The post data (the second argument to `$http.post`) should look something like this:
 
 ```javascript
 var noteData = {
@@ -65,7 +65,7 @@ SOLUTION:
 ```javascript
 $scope.commit = function() {
   console.log('I am submitting the form');
-  $http.post(elevennoteBasePath + 'notes', {
+  $http.post(nevernoteBasePath + 'notes', {
     api_key: apiKey,
     note: {
       title: 'COOL TITLE',
@@ -122,7 +122,7 @@ noteApp.service('NotesBackend', function NotesBackend($http) {
   };
 
   this.fetchNotes = function() {
-    $http.get(elevennoteBasePath+'notes?api_key='+apiKey)
+    $http.get(nevernoteBasePath+'notes?api_key='+apiKey)
     .success(function(notesData) {
       notes = notesData;
     });
@@ -130,7 +130,7 @@ noteApp.service('NotesBackend', function NotesBackend($http) {
 
   this.postNote = function(noteData) {
     var _this = this;
-    $http.post(elevennoteBasePath + 'notes', {
+    $http.post(nevernoteBasePath + 'notes', {
       api_key: apiKey,
       note: noteData
     })
