@@ -23,9 +23,13 @@ The first argument is the name of the app, and the second argument is an array c
 
   **Read More:** [AngularJS Dependency Injection Demystified](http://anandmanisankar.com/posts/angularjs-dependency-injection-demystified/)
 
-Below that, is a method named `config` that is chained to the `module` call. This injects the Angular `$routeProvider` into a custom function that says to redirect to one of our routes/paths, if no other routes (from other modules) match it first. This is a "catch-all" route, to send visitors to the default page of the app. You can see that by default, it redirects to `/view1` if a route isn't given. Let's point this to a form for entering a new note instead:
+So this module is already setup to "depend" on the `ngRoute` module, as well as `myApp.viewX` modules that are loaded in separate javascript files. (You can see they are sourced with `<script>` tags in the HTML Layout.)
 
-Let's add another dependency for the `Notes` module/controller and implement that:
+Below that, is a method named `config` that is chained to the `module` call. This injects the Angular `$routeProvider` into an anonymous function with instructions to redirect to one of our routes/paths, if no other routes (from other modules) match it first. This is a "catch-all" route, and it has been set to send visitors to `/view1` if a route isn't given.
+
+For our app, a reasonable default would be a **notes** page. Let's point the catch-all route to **notes**, which we'll create shortly:
+
+Inject a dependency for the `Notes` module/controller that we'll soon create, and update the catch-all route:
 
 _app/app.js_
 ```javascript
@@ -38,7 +42,7 @@ angular.module('myApp', [
 ...
 ```
 
-Make a new directory, `app/notes`, and add a file named `notes.js` under it:
+Make a new directory for our new module, `app/notes`, and add a file named `notes.js` under it:
 
 _app/notes/notes.js_
 ```javascript
@@ -65,14 +69,14 @@ _app/notes/notes.html_
 Welcome to Notely.
 ```
 
-And require the notes controller in `index.html`
+Specifying the dependencies to AngularJS is not sufficient to actually get those scripts sent to browsers. We must require the notes controller in `index.html`:
 
 _app/index.html_
 ```html
   <script src="notes/notes.js"></script>
 ```
 
-Now, if you visit the root url, you should be taken to `/notes` and see the welcome message from `app/notes/notes.html`.
+Now, if you visit the root url (**http://localhost:8000/app), you should be taken to `/notes` and see the welcome message from `app/notes/notes.html`.
 
 Commit.
 
