@@ -209,3 +209,5 @@ $ git add .
 $ git commit -m "Add layout and styles"
 $ git push
 ```
+
+### [[Next: Controllers, Routes, and Views|06 Creating Notes route controller and view]]
