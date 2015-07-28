@@ -10,14 +10,14 @@ We're going to use a RESTful API that happens to be from a Ruby on Rails app cal
 
 Once you're signed up and logged in, look at your user settings page by clicking your name near the upper-right corner of the app. Among other things, you should see an API key and a button for copying the key to your clipboard. You'll be using your personal API key to connect Notely to Nevernote.
 
-In _notes.js_, let's two new variables near the top of the file. The first, `notelyBasePath`, will point to the root of the Nevernote API.
+In _notes.js_, let's two new variables near the top of the file. The first, `nevernoteBasePath`, will point to the root of the Nevernote API.
 
 _app/notes/notes.js_
 
 ```javascript
 'use strict';
 
-var notelyBasePath = 'https://nevernote-1150.herokuapp.com/api/v1/';
+var nevernoteBasePath = 'https://nevernote-1150.herokuapp.com/api/v1/';
 ```
 
 Under that, create an `apiKey` variable, and paste in your personal API key from Nevernote.
@@ -46,7 +46,7 @@ Now let's make an HTTP GET request to the Nevernote API by using `$http.get`.
 
 ```javascript
 .controller('NotesController', function NotesController($scope, $http) {
-  $http.get(notelyBasePath + 'notes?api_key=' + apiKey);
+  $http.get(nevernoteBasePath + 'notes?api_key=' + apiKey);
 });
 ```
 
@@ -54,10 +54,11 @@ Let's chain a `success` callback that assigns the returned JSON data to a variab
 
 ```javascript
 .controller('NotesController', function NotesController($scope, $http) {
-  $http.get(notelyBasePath + 'notes?api_key=' + apiKey)
+  $http.get(nevernoteBasePath + 'notes?api_key=' + apiKey)
     .success(function(notes_data) {
       $scope.notes = notes_data;
-    });
+    }
+  );
 });
 ```
 

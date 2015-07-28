@@ -24,7 +24,7 @@ We haven't implemented `NotesBackend.updateNote()`, so let's create that.
 ```javascript
 this.updateNote = function(note) {
   var self = this;
-  $http.put(elevennoteBasePath + 'notes/' + note.id, {
+  $http.put(nevernoteBasePath + 'notes/' + note.id, {
     api_key: apiKey,
     note: note
   }).success(function(newNoteData){
@@ -111,7 +111,7 @@ _app/notes/notes.js_
 ...
   this.postNote = function(noteData) {
     var note;
-    $http.post(notelyBasePath + 'notes', {
+    $http.post(nevernoteBasePath + 'notes', {
       api_key: apiKey,
       note: noteData
     }).success(function(newNoteData) {
@@ -127,7 +127,7 @@ For some reason, this isn't working, so let's break out the `debugger` and take 
 ```js
   this.postNote = function(noteData) {
     var note;
-    $http.post(notelyBasePath + 'notes', {
+    $http.post(nevernoteBasePath + 'notes', {
       api_key: apiKey,
       note: noteData
     }).success(function(newNoteData) {
@@ -153,7 +153,7 @@ _app/notes/notes.js_
 
 ```js
   this.postNote = function(noteData, callback) {
-    $http.post(notelyBasePath + 'notes', {
+    $http.post(nevernoteBasePath + 'notes', {
       api_key: apiKey,
       note: noteData
     }).success(function(newNoteData) {

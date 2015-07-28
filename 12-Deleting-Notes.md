@@ -15,7 +15,7 @@ _app/notes/notes.html_
 LAB:
 Wire up the `<a>` tag to something in the controller.
 Extra credit: Make something that actually deletes a note.
-Hint: The API uses the DELETE method to the url: `elevennoteBasePath + 'notes/' + note.id`
+Hint: The API uses the DELETE method to the url: `nevernoteBasePath + 'notes/' + note.id`
 Hint2: Add the api key to the URL, like `$http.get()`.
 Bonus: Put or move it into the `NotesBackend` module.
 
@@ -35,7 +35,7 @@ _app/notes/notes.js_
   // in NotesBackend
   this.deleteNote = function(note) {
     var _this = this;
-    $http.delete(elevennoteBasePath + 'notes/' + note.id + '?api_key=' + apiKey)
+    $http.delete(nevernoteBasePath + 'notes/' + note.id + '?api_key=' + apiKey)
     .success(function(newNoteData){
       _this.fetchNotes();
     });

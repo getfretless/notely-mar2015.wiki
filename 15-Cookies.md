@@ -86,7 +86,7 @@ _app/app.js_
 
 ```js
   this.fetchUser = function(user, callback) { // instead of fetchApiKey
-    $http.post(notelyBasePath + 'session', {
+    $http.post(nevernoteBasePath + 'session', {
       user: user
     }).success(function(userData) {
       apiKey = userData.api_key;
@@ -106,13 +106,13 @@ _app/app.js_
 
 ```js
   var notes = [];
-  var notelyBasePath = 'https://elevennote-nov-2014.herokuapp.com/api/v1/';
+  var nevernoteBasePath = 'https://nevernote-1150.herokuapp.com/api/v1/';
   var user = $cookies.user ? JSON.parse($cookies.user) : {};
   var self = this;
 ...
-    $http.get(notelyBasePath + 'notes.json?api_key=' + user.api_key)
+    $http.get(nevernoteBasePath + 'notes.json?api_key=' + user.api_key)
 ...
-    $http.post(notelyBasePath + 'notes', {
+    $http.post(nevernoteBasePath + 'notes', {
       api_key: user.api_key,
 ...
   this.deleteCookie = function() {
@@ -122,7 +122,7 @@ _app/app.js_
   };
 ...
   this.fetchUser = function(user, callback) {
-    $http.post(notelyBasePath + 'session', {
+    $http.post(nevernoteBasePath + 'session', {
       user: user
     }).success(function(userData) {
       user = userData; // setting user var
@@ -139,7 +139,7 @@ _app/app.js_
 
 ```js
     if (user.api_key) { // only run if user is logged in and has api_key
-      $http.get(notelyBasePath + 'notes.json?api_key=' + user.api_key)
+      $http.get(nevernoteBasePath + 'notes.json?api_key=' + user.api_key)
       .success(function(notes_data) {
         notes = notes_data;
       });
