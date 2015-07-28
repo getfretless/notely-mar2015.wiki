@@ -22,3 +22,5 @@ Create a new repository in your GitHub account. Follow the instructions to add t
 $ git remote add origin git@github.com:[YOUR GITHUB USERNAME]/notely.git
 $ git push -u origin master
 ```
+
+### [[Next: Setup|02 Setup]]
