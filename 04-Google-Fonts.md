@@ -29,3 +29,5 @@ $ git add .
 $ git commit -m "Add Merriweather and Oxygen fonts from Google."
 $ git push
 ```
+
+### [[Next: Layout and Style|05 Layout and Style]]
