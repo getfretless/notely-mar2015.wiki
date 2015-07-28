@@ -2,7 +2,7 @@ A simple `<textarea>` is a little limiting for the kind of semi-rich notes we wa
 
 Let's add a JavaScript richtext editor!
 
-After a little Googling, I found this one that looks nice, and also works with Angular, which can be important, because rich text editors usually replace the contents of a textarea with a new element with certain behaviors, so it's important to check for compatibility. I tried this first with `wysihtml5-boostrap`, but the binding would show up as the literal text string `{{ note.body_html }}`, and the bindings didn't work. I probably could have made it work, but this let's us look at custom html elements with Angular.
+After a little Googling, I found this one that looks nice, and also works with Angular, which can be important, because rich text editors usually replace the contents of a textarea with a new element with certain behaviors, so it's important to check for compatibility. I tried this first with `wysihtml5-bootstrap`, but the binding would show up as the literal text string `{{ note.body_html }}`, and the bindings didn't work. I probably could have made it work, but this let's us look at custom html elements with Angular.
 
 _bower.json_
 
