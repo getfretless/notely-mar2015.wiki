@@ -1,83 +1,84 @@
+## Updating Notes
 
-What if we submit the form, what do you think is going to happen?
+If we submit the form after loading in an existing note, what do you think is going to happen?
 
 We will actually be posting to our API and creating a new, duplicate note.
 
-That's not good, let's change the form to post to the update endpoint, when an already-saved note is loaded. We can tell if the note has been saved, because it has an ID.
+That's not good. Let's change the form to post to the update endpoint when an already-saved note is loaded. We can tell the note has been saved previously if it has an id.
 
-Let's update the `$scope.submit()` function to check if there's an id, and if there is, do an update instead of a create.
+Let's update the `$scope.commit()` function to check if there's an id, and if there is, perform an update instead of a create.
 
 _app/notes/notes.js_
 
 ```javascript
-$scope.submit = function() {
-  if ($scope.note.id) {
-    NotesBackend.updateNote($scope.note);
-  } else {
-    NotesBackend.postNote($scope.note);
-  }
-};
+  $scope.commit = function() {
+    if ($scope.note.id) {
+      NotesBackend.updateNote($scope.note, _this.refreshNotes);
+    }
+    else {
+      NotesBackend.postNote($scope.note, _this.refreshNotes);
+    }
+  };
 ```
 
-We haven't implemented `NotesBackend.updateNote()`, so let's create that.
+We haven't implemented `NotesBackend.updateNote()`, so let's do that now. It needs to make an HTTP request, so it belongs in our `NotesBackend` service module.
 
 ```javascript
-this.updateNote = function(note) {
-  var self = this;
-  $http.put(nevernoteBasePath + 'notes/' + note.id, {
-    api_key: apiKey,
-    note: note
-  }).success(function(newNoteData){
-    self.fetchNotes();
-  });
-};
+  this.updateNote = function(noteData, callback) {
+    var _this = this;
+    $http.put(nevernoteBasePath + 'notes/' + noteData.id, {
+      api_key: apiKey,
+      note: noteData
+    }).success(function(newNoteData){
+      _this.fetchNotes(callback);
+    });
+  };
 ```
 
-Calling `fetchNotes()` here is kind of a cop-out because it reloads data for all the notes at once, let's make a function that just finds the note we actually updated, and replace it with the new object that we got when we updated the server.
+Calling `fetchNotes()` here is kind of a cop-out because it reloads data for all the notes at once, let's make a function that just finds the note we actually updated, and replace the old copy with the one got back from the API upon updating.
 
 _app/notes/notes.js_
-
 ```js
-  this.replaceNote = function(note) {
+  this.replaceNote = function(note, callback) {
     for(var i=0; i < notes.length; i++) {
       if (notes[i].id === note.id) {
         notes[i] = note;
       }
     }
+    typeof callback === 'function' && callback(notes);
   };
 
-  this.updateNote = function(note) {
-    var self = this;
-    $http.put(apiBasePath + 'notes/' + note.id, {
+  this.updateNote = function(noteData, callback) {
+    var _this = this;
+    $http.put(nevernoteBasePath + 'notes/' + noteData.id, {
       api_key: apiKey,
-      note: note
-    }).success(function(newNoteData) {
-      // self.fetchNotes(); // or just update the single note in `var notes`
-      self.replaceNote(newNoteData);
-    })
+      note: noteData
+    }).success(function(newNoteData){
+      _this.replaceNote(newNoteData.note, callback);
+    });
   };
 ```
 
-## But the button!
+## But the Button!
 
-Now, if we choose a note from the sidebar, and change it. When we click "Create Note", it will update the note on the server, and reload the notes, updating the sidebar.
+If we choose a note from the sidebar and change it, it will now update the note on the server when we click "Create Note". It will also update that note in the sidebar.
 
-However, there's still something a bit weird here, in that if a note that is already saved is loaded, that button should say something different, like "Update Note" instead. Let's make that happen.
+But there's still something weird here. The button still says "Create Note" even when it's actually set to _update_ a note.
 
-_app/notes/index.html_
+We could fix this a couple of ways. We could put a ternary in the view:
 
+_app/notes/notes.html_
 ```html
 <input type="submit" name="commit" value="{{ note.id ? 'Update' : 'Create' }}" class="btn btn-default">
 ```
 
-Or we could do it like this:
+Or we could extract that logic into the controller:
 
 ```html
 <input type="submit" name="commit" value="{{ buttonText(note) }}" class="btn btn-default">
 ```
 
 _app/notes/notes.js_
-
 ```javascript
 $scope.buttonText = function(note) {
   if (note && note.id) {
@@ -88,7 +89,7 @@ $scope.buttonText = function(note) {
 };
 ```
 
-Or we could use a ternary statement here:
+That conditional is simple enough that a ternary might still read OK, even in the controller:
 
 ```js
 $scope.buttonText = function(note) {
@@ -98,42 +99,50 @@ $scope.buttonText = function(note) {
 
 Now, if you click one of the notes in the sidebar, the button text also changes.
 
-## Fixing a bug
+That's good enough for a commit.
 
-When we create a new note, our text remains in the form, but if we change it and submit again, instead of updating the existing note, it is creating a new one, because the object bound to `$scope.note` doesn't have an `id` value. Let's set `$scope.note` to be the note object returned from the server when we call `postNote`.
+## Fixing a Bug
 
-Let's try to capture the new note data when it comes back and return that so we can use it in the controller. Here's a first pass at what this might look like:
+When we create a new note, our text remains in the form. But if we change it and submit again, a brand new note will be saved, rather than updating the existing note. The object bound to `$scope.note` still doesn't have an `id` value, so commit still does a create rather than an update. When we save a new note, the API returns the note, complete with id. Let's set `$scope.note` to the object we get back from the API.
+
+Let's update `postNote` to return the new note object so we can use it in our controller. We'll also change `postNote` to push just the new note onto the sidebar rather than reloading the whole thing.
+
+Here's a first pass:
 
 _app/notes/notes.js_
 
 ```js
-  $scope.note = NotesBackend.postNote($scope.note);
+  $scope.note = NotesBackend.postNote($scope.note, _this.refreshNotes);
 ...
-  this.postNote = function(noteData) {
+  this.postNote = function(noteData, callback) {
+    var _this = this;
     var note;
     $http.post(nevernoteBasePath + 'notes', {
       api_key: apiKey,
       note: noteData
-    }).success(function(newNoteData) {
-      note = newNoteData;
-      notes.push(newNoteData);
+    }).success(function(newNoteData){
+      note = newNoteData.note;
+      notes.push(note);
+      typeof callback === 'function' && callback(notes);
     });
     return note;
   };
 ```
 
-For some reason, this isn't working, so let's break out the `debugger` and take a closer look.
+For some reason, this isn't working. Let's break out the `debugger` and take a closer look.
 
 ```js
-  this.postNote = function(noteData) {
+  this.postNote = function(noteData, callback) {
+    var _this = this;
     var note;
     $http.post(nevernoteBasePath + 'notes', {
       api_key: apiKey,
       note: noteData
-    }).success(function(newNoteData) {
-      note = newNoteData;
+    }).success(function(newNoteData){
+      note = newNoteData.note;
       debugger;
-      notes.push(newNoteData);
+      notes.push(note);
+      typeof callback === 'function' && callback(notes);
     });
     debugger;
     return note;
@@ -141,51 +150,51 @@ For some reason, this isn't working, so let's break out the `debugger` and take 
 ```
 
 When we trigger this by creating a note, the code halts at the bottom debugger! What gives?
-This is because Javascript, though it executes sequentially, it also doesn't wait for one line to finish executing before moving to the next one at the same level.
+This is because Javascript, though it executes sequentially, doesn't wait for one line to finish executing before moving to the next one at the same level.
 
 Click the "step over" icon to make the debugger execute the next line, and you'll see that `note` is still just an undefined var, and never got set inside our `.success` callback.
 
-The call out to the API service with `$http` is going to be slow and not return right away, so we'll never get the return value we want without changing this to use a callback.
+The call out to the API service with `$http` is going to be relatively slow, so we'll never get the return value we want without changing this to use a callback.
 
-We've been using callbacks all week, but we haven't really written any of our own, so let's fix that, and make `postNote` take a callback as a second argument to run when it is really finished.
+Let's update our callback function (`refreshNotes`) to set `$scope.note` if a single note is passed as a second argument.
 
 _app/notes/notes.js_
-
 ```js
   this.postNote = function(noteData, callback) {
+    var _this = this;
     $http.post(nevernoteBasePath + 'notes', {
       api_key: apiKey,
       note: noteData
-    }).success(function(newNoteData) {
-      notes.push(newNoteData);
-      callback(newNoteData);
+    }).success(function(newNoteData){
+      var note = newNoteData.note;
+      notes.push(note);
+      typeof callback === 'function' && callback(notes, note);
     });
+  };
+
+// ...
+  this.refreshNotes = function(notes, note) {
+    if (note) {
+      $scope.note = note;
+    }
+    _this.sidebarScope().notes = notes;
   };
 ```
 
-Then we can call it like this in the controller:
-
-_app/notes/notes.js_
+Now when you edit a note immediately after creating it, the note will be updated as expected; however, you'll find that editing the title will update the sidebar as you type. We can use the object cloning hack here, too:
 
 ```js
-NotesBackend.postNote($scope.note, function(newNoteData){
-  $scope.note = newNoteData;
-});
-```
-
-This will wait until the HTTP request returns, then call your callback, and that callback's return value is now available to our calling function. Face-melting stuff, here.
-
-Now, when you edit a note after creating one, it will update the correct note, however you'll see that typing over the title is updating our sidebar again. We can use the object cloning hack here, too:
-
-```js
-NotesBackend.postNote($scope.note, function(newNoteData){
-  $scope.note = JSON.parse(JSON.stringify(newNoteData));
-});
+  this.refreshNotes = function(notes, note) {
+    if (note) {
+      $scope.note = this.cloneNote(note);
+    }
+    _this.sidebarScope().notes = notes;
+  };
 ```
 
 ## New note button.
 
-If you load a note, but somehow decide you want to make a new note, the button has changed, so let's add a global "New Note" button so users can do that.
+Now once you load an existing note into the form, there's no way to add a brand new one. So let's add a global "New Note" button.
 
 LAB:
 Add a button (inside at the top of `<nav id="sidebar">`) and bind it to a function to clear the contents of the form, if there is anything there.
@@ -202,7 +211,7 @@ _app/index.html_
   <button class="new-note btn btn-default" ng-click="clearNote()">
     New Note
   </button>
-  <ul id="notes" ng-show="notes().length > 0">
+  <ul id="notes" ng-show="hasNotes()">
 ```
 
 _app/notes/notes.js_
@@ -216,12 +225,13 @@ $scope.clearNote = function() {
 
 Now, when the note clears, the title field is focused, so we can start typing in a title right away.
 
-Again, this is starting to feel a little strange, reaching into the guts of the HTML from our controller.
-Angular has a way of dealing with this, by allowing you to create your own `ng-*` like directives. Let's add one to autofocus an element when we add a directive named `focus-on`.
+Reaching into the guts of the HTML from our controller feels distinctly un-Angular-like.
+
+AngularJS  provides a mechanism for creating our own `ng-*` like directives. Let's add one to autofocus an element. We'll call the directive `focus-on`. Note that we don't actually use the `ng-` prefix when defining our own directives. We'll reserve those for AngularJS itself.
 
 Since this should be available across the whole application, let's add the directive definition to `app.js`.
 
-First, we need to save the module return to a variable, so we can chain extra things to it, then add the directive (focusOn) shown here:
+First, we need to save the module's return to a variable so we can chain extra things to it. Then we can add the directive (focusOn) shown here:
 
 _app/app.js_
 
@@ -243,18 +253,17 @@ app.config(['$routeProvider', function($routeProvider) {
 }]);
 
 app.directive('focusOn', function() {
- return function(scope, elem, attr) {
-  scope.$on(attr.focusOn, function(e) {
-    elem[0].focus();
-  });
- };
+  return function(scope, elem, attr) {
+    scope.$on(attr.focusOn, function(e) {
+      elem[0].focus();
+    });
+  };
 });
 ```
 
-Now, in our views, we can add the `focus-on` directive with a custom event name, and in the controllers, we can broadcast out a message with that name that the `$on` handler will pickup, and perform the focus.
+Now, in our views, we can add the `focus-on` directive with a custom event name, and in the controllers, we can broadcast a message with that name that the `$on` handler will pickup to perform the focus.
 
 _app/notes/notes.html_
-
 ```html
 <input type="text" name="title" id="note_title" placeholder="Title your note" ng-model="note.title" value="{{ note.title }}" focus-on="noteCleared">
 ```
@@ -269,5 +278,7 @@ $scope.clearNote = function() {
 ```
 
 This might seem like a lot of code to replace a one-liner with another one, but now that directive is available across our application on any element to respond to any broadcast.
+
+Commit!
 
 ### [[Next: Font-Awesome|11 Fonts]]
