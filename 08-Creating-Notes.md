@@ -30,7 +30,32 @@ _app/notes/index.html_
 <form ng-submit="commit()">
 ```
 
-We've just wired it up to invoke a `commit` function on the current scope. Let's make that function actually exist. Go back to `notes.js` and add the function to the `NotesController`, first with just a `console.log()` to make sure the binding is hooked up correctly. Add it right under the call to `$http.get`, still inside `NotesController`.
+We've just wired it up to invoke a `commit` function on the current scope. Although we set the controller on our `<nav>` element, we haven't specified it here. We don't want to instantiate the same controller again though, so let's move the `ng-controller` controller to the `.container` div.
+
+```html
+<div class="container" ng-controller="NotesController">
+```
+
+It will still instantiate the controller twice, because it's referenced in the route and again in this directive.
+
+```javascript
+.config(['$routeProvider', function($routeProvider) {
+  $routeProvider.when('/notes', {
+    templateUrl: 'notes/notes.html',
+    controller: 'NotesController'
+  });
+}])
+```
+
+We don't need to do it both places, so let's remove it from the route.
+
+```javascript
+.config(['$routeProvider', function($routeProvider) {
+  $routeProvider.when('/notes', {
+    templateUrl: 'notes/notes.html'
+  });
+}])
+```
 
 _app/notes/notes.js_
 
