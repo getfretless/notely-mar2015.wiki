@@ -37,4 +37,4 @@ Now, when we click "Create Note", the note should be created from our input, and
 
 I love it. Let's commit.
 
-### [[Next: A Better Sidebar|09 A better sidebar]]
+### [[Next: A Better Sidebar|09 A Better Sidebar]]
