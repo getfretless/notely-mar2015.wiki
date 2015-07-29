@@ -281,4 +281,4 @@ This might seem like a lot of code to replace a one-liner with another one, but 
 
 Commit!
 
-### [[Next: Font-Awesome|11 Fonts]]
+### [[Next: Font-Awesome|11 Font Awesome]]
