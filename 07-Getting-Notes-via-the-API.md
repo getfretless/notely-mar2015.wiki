@@ -55,8 +55,8 @@ Let's chain a `success` callback that assigns the returned JSON data to a variab
 ```javascript
 .controller('NotesController', function NotesController($scope, $http) {
   $http.get(nevernoteBasePath + 'notes?api_key=' + apiKey)
-    .success(function(notes_data) {
-      $scope.notes = notes_data;
+    .success(function(notesData) {
+      $scope.notes = notesData;
     }
   );
 });
