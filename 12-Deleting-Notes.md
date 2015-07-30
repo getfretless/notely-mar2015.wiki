@@ -13,11 +13,11 @@ _app/notes/notes.html_
 ```
 
 LAB:
-Wire up the `<a>` tag to something in the controller.
-Extra credit: Make something that actually deletes a note.
-Hint: The API uses the DELETE method to the url: `nevernoteBasePath + 'notes/' + note.id`
-Hint2: Add the api key to the URL, like `$http.get()`.
-Bonus: Put or move it into the `NotesBackend` module.
+* Wire up the `<a>` tag to something in the controller.
+* Extra credit: Make something that actually deletes a note.
+  * Hint: The API uses the DELETE method to the url: `nevernoteBasePath + 'notes/' + note.id`
+  * Hint2: Add the api key to the URL, like `$http.get()`.
+* Bonus: Use both the controller and the `NotesBackend` module.
 
 SOLUTION:
 
@@ -33,39 +33,42 @@ _app/notes/notes.js_
 
 ```javascript
   // in NotesBackend
-  this.deleteNote = function(note) {
+  this.deleteNote = function(note, callback) {
     var _this = this;
     $http.delete(nevernoteBasePath + 'notes/' + note.id + '?api_key=' + apiKey)
     .success(function(newNoteData){
-      _this.fetchNotes();
+      _this.fetchNotes(callback);
     });
   };
   // in NotesController
   $scope.deleteNote = function() {
-    NotesBackend.deleteNote($scope.note);
+    NotesBackend.deleteNote($scope.note, _this.refreshNotes);
   };
 ```
 
-Note that when we delete the currently-loaded note, it disappears from the sidebar, but it is still in the form. Hmmm, I wonder how we can clear that away?
+Note that when we delete the currently-loaded note, it disappears from the sidebar, but it is still in the form. Hey, that sounds familiar...
 
 ```javascript
   $scope.deleteNote = function() {
-    NotesBackend.deleteNote($scope.note);
+    NotesBackend.deleteNote($scope.note, _this.refreshNotes);
     this.clearNote();
   };
 ```
 
-That trash can is still there, even when there isn't any note to delete. How can we show or hide that?
+That's all working nicely, but the trash can link appears even when there isn't an existing note loades. How can we show it only when an existing note is loaded?
 
 LAB:
-Show or hide the trash can based on whether a saved note is loaded into the form.
-HINT:
-Look at the sidebar HTML.
+* Show or hide the trash can based on whether a saved note is loaded into the form.
+* HINT: Look at the sidebar HTML.
 
 SOLUTION:
 
 ```html
-<a ng-click="deleteNote()" ng-show="note.id">
+    <a ng-click="deleteNote()" ng-show="note.id">
+      <i class="fa fa-trash-o"></i>
+    </a>
 ```
+
+Commit!
 
 ### [[Next: Rich Text Editing|13 Rich text editing]]
