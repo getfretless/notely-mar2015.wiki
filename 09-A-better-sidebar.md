@@ -29,7 +29,6 @@ $scope.hasNotes = function() {
 ```
 
 _app/views/index.html_
-
 ```html
           <nav id="sidebar" ng-show="hasNotes()">
             <div class="well">
@@ -42,7 +41,7 @@ _app/views/index.html_
           </nav>
 ```
 
-I do think that feels a little cleaner, so I'm going to leave it like this. While we're at it, let's get rid of that `div.well` and add an id to each `li`, containing the ID of the record in Nevernote.
+I do think that feels a little cleaner, so I'm going to leave it like this. While we're at it, let's get rid of that `div.well` (as well as the one around our main `ng-view`) and add an id to each `li`, containing the ID of the record in Nevernote.
 
 Let's also wrap the title and body in their own divs, for style's sake.
 
