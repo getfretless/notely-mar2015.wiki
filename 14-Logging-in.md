@@ -1,6 +1,6 @@
 # Logging In
 
-Thus far, we've just been passing our API key around, but there isn't a way for a user to come to our app and use it (instead of the old and busted Rails app they are trying to replace). Each user will have their own notes, instead of just seeing yours.
+Thus far, we've just been passing a single API key around, but there isn't a way for a new user to come to our app and use it in place of the Rails app. Each user should have their own notes, instead of just seeing yours.
 
 Let's add a separate view and controller with a form to log someone in.
 
@@ -36,30 +36,29 @@ angular.module('notely.login', ['ngRoute'])
 Now, let's inform the main Angular module in `app/app.js` of our new controller.
 
 _app/app.js_
-
 ```javascript
   'notely.notes',
   'notely.login'
 ```
 
-_app/index.html_
+And we need to add the new script to `index.html`.
 
+_app/index.html_
 ```html
 <script src="login/login.js"></script>
 ```
 
-Now you should be able to go to [http://localhost:8080/#/login](http://localhost:8000/#/login), and see our `<h3>Sign In</h1>`, big and green.
+Now you should be able to go to [http://localhost:8000/app/#/login](http://localhost:8000/app/#/login), and see our `<h3>Sign In</h3>`, big and green.
 
 Let's add a login form.
 
 LAB: Add a form to `login.html` with a field for `login` and `password`.
-Extra credit: add a `ng-submit` form handler and `$scope` function.
-Extra credit hint: You need to change the controller function definition signature to dependency inject `$scope`.
+* Extra credit: add a `ng-submit` form handler and `$scope` function.
+  * Extra credit hint: Don't forget to change the controller function definition signature to inject the `$scope` dependency.
 
 SOLUTION:
 
 _app/login/login.html
-
 ```html
 <h3>Sign In</h3>
 <form id="new_user" ng-submit="submit()">
@@ -92,31 +91,25 @@ This will complain that "$scope is not defined". Let's add the dependency:
 ```js
 .controller('LoginController', ['$scope', function($scope) {
 ```
-## Moving the service to app.js
+## Moving the NotesBackend service to app.js
 
 There's a lot of things in our NotesBackend Service now, and there really isn't anything coupling it to our NotesController, so let's move it into app.js
 
-Move the NotesBackend service into app.js
+Because the `NotesController` module tracks its dependency back to `NotesBackend`, we can still access it from the inside of the controller.
 
-Because the `NotesController` module tracks it's dependency back to `NotesBackend`, We can still call it from the inside of the controller.
+Refresh the page, and everything should still work—notes loading in the sidebar, adding and deleting notes, etc.
 
-Refresh the page, and everything should still work, notes loading in the side, adding, deleting, etc.
+## Add a function to get the API key
 
-## Add function to get the API key
+Nevernote provides a special way to login over the API that will return an API key if we authenticate with a valid username and password. Then we can use that key in subsequent requests.
 
-Elevennote provides a special way to login over the API, that will return our API key if we authenticate with a valid username and password, that we can use in subsequent requests. Let's add the ability to get at that, so we can present the users of our app with a login page, so that our app can be multi-user.
+Let's add the ability to hit that login endpoint, so we can present the users of our app with a working login page. Then we'll have a nice, multi-user app.
 
-Let's set up a ng-submit on the login form, so that when a user puts in their login/password, we try to fetch the API key.
+Let's implement the `ng-submit` on the login form, so when a user puts in their login/password, we attempt to fetch the API key.
 
-_app/login/login.html_
-
-```html
-<h3>Sign In</h3>
-<form id="new_user" ng-submit="submit()">
-```
+Note the additional dependency injections in `LoginController`.
 
 _app/login/login.js_
-
 ```js
 .controller('LoginController', function LoginController($scope, $location, NotesBackend) {
   $scope.user = {};
@@ -129,7 +122,6 @@ _app/login/login.js_
 ```
 
 _app/app.js_
-
 ```js
   var notes = [];
   var apiKey = '';
@@ -149,17 +141,28 @@ _app/app.js_
       console.log('got api key');
       apiKey = data.api_key;
       _this.fetchNotes();
-      callback();
+      typeof callback === 'function' && callback();
     });
   };
 ```
 
-We're passing in a callback function that we want executed, so we can redirect back to `/notes` when done, but right now if we log in with valid credentials, the notes for that user are loaded using the API key returned.
+Hook the form fields up to the model:
 
-Let's make it so after a login, we redirect back to `/notes`.
+```html
+  <p>
+    <label for="username">Username</label><br>
+    <input type="text" name="username" autofocus="autofocus" ng-model="user.username">
+  </p>
+  <p>
+    <label for="password">Password</label><br>
+    <input type="password" name="password" ng-model="user.password">
+  </p>
+```
+
+We're passing in a callback function that want to use to redirect to `/notes` upon logging in.
 
 To do this, we need to use the angular `$location` module, so let's add it as a dependency to `LoginController` and replace the `debugger` with `$location.path('notes')`.
 
-Now, if we reload the page from '/login', and provide correct credentials, we'll be taken to our notes, and we can click, add, edit and delete them, however a full refresh will require us to login again.
+Now, if we reload the page from '/login', and provide correct credentials, we'll be taken to our note form, but our API key won't persist and our notes won't be loaded.
 
 ### [[Next: Cookies|15 Cookies]]
