@@ -107,11 +107,11 @@ Let's add the ability to hit that login endpoint, so we can present the users of
 
 Let's implement the `ng-submit` on the login form, so when a user puts in their login/password, we attempt to fetch the API key.
 
-Note the additional dependency injections in `LoginController`.
+Note the additional dependency injection in `LoginController`.
 
 _app/login/login.js_
 ```js
-.controller('LoginController', function LoginController($scope, $location, NotesBackend) {
+.controller('LoginController', function LoginController($scope, NotesBackend) {
   $scope.user = {};
   $scope.submit = function() {
     NotesBackend.fetchApiKey($scope.user, function(){
