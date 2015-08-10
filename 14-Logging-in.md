@@ -163,6 +163,18 @@ We're passing in a callback function that want to use to redirect to `/notes` up
 
 To do this, we need to use the angular `$location` module, so let's add it as a dependency to `LoginController` and replace the `debugger` with `$location.path('notes')`.
 
+_app/login/login.js_
+```js
+.controller('LoginController', function LoginController($scope, $location, NotesBackend) {
+  $scope.user = {};
+  $scope.submit = function() {
+    NotesBackend.fetchApiKey($scope.user, function(){
+      $location.path('notes');
+    });
+  };
+});
+```
+
 Now, if we reload the page from '/login', and provide correct credentials, we'll be taken to our note form, but our API key won't persist and our notes won't be loaded.
 
 ### [[Next: Cookies|15 Cookies]]
