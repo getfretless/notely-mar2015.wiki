@@ -130,7 +130,7 @@ _app/app.js_
     return apiKey;
   };
 
-  this.fetchApiKey = function(user, callback) {
+  this.fetchApiKey = function(userData, callback) {
     var _this = this;
     $http.post(nevernoteBasePath+'session', {
       user: {
