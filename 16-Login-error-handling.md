@@ -1,63 +1,91 @@
 # Login error handling
 
-You may have noticed that if we try to log in with bad credentials, it doesn't really tell us what's going on. Let's add some error handling and notify the person trying to log in when something doesn't do right.
+You may have noticed that if we try to log in with bad credentials, the app doesn't let us know. It just silently fails. Let's add some error handling and notify the person trying to log in when something doesn't do right.
+
+## Handling errors responses from the remote API
 
 Inside `app.js` in the `fetchUser` function, if the `userData` returned isn't a user (and doesn't have an `id` property, it should have an `errors` property instead.
 
-(log in with an invalid user and look at the response in the dev console)
+Log in with an invalid user and look at the response in the dev console. It should look something like this:
 
-Let's first check if `userData` has an `id` (meaning the login was successful) before assigning `user`, and move the callback outside of the `if (userData.id)` block, since we want to access that data, even if the user isn't valid, and inject the `userData` into the callback of `fetchUser`:
-```js
-.success(function(userData) {
-  user = userData;
-  if (userData.id) {
-    // '{"username":"djones", ..}'
-    $cookies.user = JSON.stringify(user);
-    self.fetchNotes();
-  }
-  callback(user);
-});
+```json
+{"error":"There was a problem logging in with those credentials."}
 ```
 
-And check for the `id` property in `login.js` before redirecting to `/notes`:
+The server also responds with `422 Unprocessable Entity`, an HTTP error code. If that's the response we receive, then we want to invoke the callback with just the error message (`userData`) passed in.
+
+In addition to the `success` callback, we can provide an `error` callback to handle this scenario.
+
 ```js
-NotesBackend.fetchUser($scope.user, function(user) { // added user data here
-  if (userData.id) {
-    $location.path('notes'); // sends to /#/notes
-    $window.location.reload();  // reload to invoke NotesController
-  }
+    }).success(function(userData){
+      $cookies.put('user', JSON.stringify(userData));
+      user = userData;
+      _this.fetchNotes(function() {
+        typeof callback === 'function' && callback(user, notes);
+      });
+    }).error(function(userData) {
+      typeof callback === 'function' && callback(userData);
+    });
+  };
+```
+
+Now we need to update the callback in _login.js_ to only perform the redirect if a user was successfully loaded.
+
+```js
+    NotesBackend.fetchUser($scope.user, function(user, notes) {
+      if (user.id) {
+        $location.path('notes');
+        $scope.user = user;
+        $rootScope.$broadcast('notesLoaded', notes);
+      }
+      else {
+        // deal with the error message
+      }
+    });
+```
+
+If there isn't an `id`, then the object should contain an `error` property. Let's set it to a `$scope` variable for use in our view.
+
+First, let's set it to an empty string near the top of `LoginController`:
+```js
+  $scope.error = '';
+```
+
+And set it when there is no `user.id`:
+```js
   else {
-    // set errors...
+    $scope.error = user.error;
   }
-});
 ```
 
-If there isn't an `id`, then there should be an `error` property, let's set this to a `$scope` variable.
-First, let's set it to an empty string in the `LoginController`:
-```js
-$scope.error = '';
-```
+Now we need to display the error message to the user. Let's add a spot for it in _login.html_, just after the submit button:
 
-And set it when there is no `userData.id`:
-```js
-else {
-  $scope.error = userData.error;
-}
-```
-
-Then, to display it to the user, let's add a spot for it in `login.html`:
+_login/login.html_
 ```html
-<h3>Sign In</h3>
-<p class="error" ng-show="error">{{ error }}</p>
-<form id="new_user" ng-submit="submit()">
+  <input type="submit" name="commit" value="Sign In" class="btn btn-default">
+  <span class="error" ng-show="error">{{ error }}</span>
 ```
 
-Also, when there's an error, you'll notice, because of the `$scope.user` binding to the form elements, our username and password are still filled in. It isn't cool to leave the password there, so let's clear that, too.
+You'll notice that because of the `$scope.user` binding to the form elements, our username and password are still filled in, even when there's an error. It isn't cool to leave the password there, so let's clear that, too.
 ```js
 $scope.error = user.error;
 $scope.user.password = ''; // blank password field
 ```
 
 Wicked!
+
+## Other error conditions
+
+This works great when Nevernote sends us an error message. If we get some other error, however—a 404, a failure to even reach the remote server—our object will not have an `error` property. Let's deal with that possibility.
+
+_app/app.js_
+```js
+    }).error(function(userData) {
+      userData = userData || { error: 'Oops! Something went wrong when logging in.' };
+      typeof callback === 'function' && callback(userData);
+    });
+```
+
+Now we can certain that userData contains an `error` property before we pass it to the callback. Temporarily change the value of `nevernoteBasePath` in _notes.js_ to something invalid, and try it out.
 
 ### [[Next: Sign In and Log Out Flow|17 Sign in and Log out flow]]
